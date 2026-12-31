@@ -42,3 +42,14 @@ export const ride = (
   const k = Math.tan(steer(t)) / L;
   return { x, z, yaw, rear, front, steer: steer(t), lean: Math.atan((v(t) ** 2 * k) / 9.81) };
 };
+
+/** where a vehicle is and how far its wheels rolled: the result of ride() */
+export type Ride = ReturnType<typeof ride>;
+/** total of a speed v(x) from 0 to t, so frame n never depends on frame n - 1 */
+export const integrate = (t: number, v: (x: number) => number, perSecond = 60) => {
+  const n = Math.max(1, Math.ceil(t * perSecond)),
+    h = t / n;
+  let a = 0;
+  for (let i = 0; i < n; i++) a += v((i + 0.5) * h) * h;
+  return a;
+};

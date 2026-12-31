@@ -1,7 +1,7 @@
 {
-  "name": "r3f-drone-kit",
-  "version": "0.1.0",
-  "description": "Cinematic daylight drone shots in React Three Fiber: water with real reflections, map cities with believable facades, streets with traffic, sun shafts and colour grade.",
+  "name": "r3f-cinematic-kit",
+  "version": "0.2.0",
+  "description": "Cinematic 3D shots in React Three Fiber: drone flights over water and map cities, plus vehicles and machines (scooter, car, CVT, four-stroke engine) that move the right way.",
   "license": "MIT",
   "type": "module",
   "private": true,
@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "storyboard": "node scripts/storyboard.mjs",
     "check:camera": "node scripts/check-camera.mjs",
+    "check:machines": "node scripts/check-machines.mjs",
     "fetch:osm": "node scripts/fetch-osm.mjs",
     "format": "prettier --write src examples scripts"
   },

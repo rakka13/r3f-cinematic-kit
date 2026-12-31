@@ -170,3 +170,64 @@ export const limb = (pts: V3[], rad: number[], n = 30, seg = 26) => {
   g.computeVertexNormals();
   return g;
 };
+
+export type P2 = [number, number];
+/** belt or chain pulled tight around circles [x, y, radius]: n points at equal distance, counter-clockwise, plus the length */
+export const beltLoop = (circles: [number, number, number][], n = 200) => {
+  const N = 360,
+    pts: P2[] = circles.flatMap(([x, y, r]) =>
+      Array.from({ length: N }, (_, i): P2 => [
+        x + r * Math.cos((i / N) * 2 * Math.PI),
+        y + r * Math.sin((i / N) * 2 * Math.PI),
+      ]),
+    );
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const half = (list: P2[]) => {
+    const o: P2[] = [];
+    for (const p of list) {
+      while (o.length > 1) {
+        const a = o[o.length - 2],
+          b = o[o.length - 1];
+        if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break;
+        o.pop();
+      }
+      o.push(p);
+    }
+    o.pop();
+    return o;
+  };
+  const h = [...half(pts), ...half([...pts].reverse())],
+    at = [0];
+  for (let i = 0; i < h.length; i++) {
+    const a = h[i],
+      b = h[(i + 1) % h.length];
+    at.push(at[i] + Math.hypot(b[0] - a[0], b[1] - a[1]));
+  }
+  const length = at[h.length],
+    points: P2[] = [];
+  let k = 0;
+  for (let i = 0; i < n; i++) {
+    const s = (length * i) / n;
+    while (at[k + 1] < s) k++;
+    const u = (s - at[k]) / (at[k + 1] - at[k] || 1),
+      a = h[k],
+      b = h[(k + 1) % h.length];
+    points.push([mixN(a[0], b[0], u), mixN(a[1], b[1], u)]);
+  }
+  return { points, length };
+};
+/** place on a beltLoop: u 0..1 (wraps around) -> x, y, direction of travel in radians */
+export const onLoop = (points: P2[], u: number): [number, number, number] => {
+  const f = (((u % 1) + 1) % 1) * points.length,
+    i = Math.floor(f) % points.length,
+    a = points[i],
+    b = points[(i + 1) % points.length],
+    k = f - Math.floor(f);
+  return [mixN(a[0], b[0], k), mixN(a[1], b[1], k), Math.atan2(b[1] - a[1], b[0] - a[0])];
+};
+export const shapeOf = (pts: P2[], ...holes: P2[][]) => {
+  const v = (l: P2[]) => l.map(([x, y]) => new THREE.Vector2(x, y)),
+    s = new THREE.Shape(v(pts));
+  holes.forEach((h) => s.holes.push(new THREE.Path(v(h))));
+  return s;
+};

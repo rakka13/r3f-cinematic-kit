@@ -1,14 +1,14 @@
 ---
-name: r3f-drone-kit
-description: Build cinematic daylight drone shots in React Three Fiber and Remotion with r3f-drone-kit - sea with real reflections, cities from OpenStreetMap, facades, streets with traffic, sun shafts and colour grade. Use when the user asks for a drone shot, city flyover, bay or ocean scene, a before/after reveal of a 3D scene, or wants a code-rendered 3D scene to look more cinematic, and when editing scenes that import DaylightPost, Ocean, DayCity or Streets.
+name: r3f-cinematic-kit
+description: Build cinematic 3D shots in React Three Fiber and Remotion with r3f-cinematic-kit - drone shots over sea and OpenStreetMap cities with real reflections, facades, traffic and sun shafts, and close-ups of vehicles and machines (scooter with rider, car, CVT belt drive, four-stroke engine cutaway) whose wheels, belts and gears turn the right way. Use when the user asks for a drone shot, city flyover, ocean scene, before/after reveal, a riding or driving scene, or an explainer of how an engine, clutch, gearbox, belt or wheel works, and when editing scenes that import from this kit.
 ---
 
-# r3f-drone-kit
+# r3f-cinematic-kit
 
 Everything is a pure function of `t` (seconds). There are no texture or model files.
 
-If the kit is not in the project yet, clone `https://github.com/rakka13/r3f-drone-kit` and copy `src/` into it
-(for example as `src/drone-kit/`). Needs React 19, `@react-three/fiber` 9 and `three` 0.180 or newer.
+If the kit is not in the project yet, clone `https://github.com/rakka13/r3f-cinematic-kit` and copy `src/` into it
+(for example as `src/cinematic-kit/`). Needs React 19, `@react-three/fiber` 9 and `three` 0.180 or newer.
 
 ## Order of work
 
@@ -29,7 +29,7 @@ Run only one full render at a time.
 
 ## Template
 
-Works inside this repository, where `examples/world.tsx` gives the canvas, sun, fog, sky and map credit.
+For a drone shot. Works inside this repository, where `examples/world.tsx` gives the canvas, sun, fog, sky and map credit.
 Register the component in `examples/index.tsx`.
 
 ```tsx
@@ -90,8 +90,8 @@ export const MyShot: React.FC = () => {
 
 - No `Math.random()`, no clocks, no state from the frame before. Use `rnd(i)` for stable random numbers.
   Render workers draw frames out of order, so anything else flickers.
-- One `DaylightPost` per canvas. It replaces the normal render, so do not add another composer.
-- Canvas: `ACESFilmicToneMapping`, exposure 0.92 to 0.95, `preserveDrawingBuffer: true`, `dpr={1}`. Keep bloom near 0.18.
+- One `DaylightPost` or `BloomPost` per canvas. They replace the normal render, so do not add another composer.
+- Canvas: `ACESFilmicToneMapping`, exposure 0.92 to 0.95 for drone shots, `preserveDrawingBuffer: true`, `dpr={1}`. Keep bloom near 0.18, 0.3 for close-ups.
 - `Ocean`, `SkyDome` and `SailBoats` are in metres. Keep sea scenes at 1 unit = 1 metre.
 - For small sets, `DayCity`, `Streets` and `CityGround` take `scale` (metres to units). Then use `aoRadius` 0.6 and
   leave `skyEdge` at its default. Scenes in metres: `aoRadius` 1.5 to 3 and `skyEdge={10.6}`.
@@ -103,6 +103,27 @@ export const MyShot: React.FC = () => {
   roughly towards it (negative z).
 - Keep the camera out of trees and buildings. Clear a spot with `skip`.
 - Fast wheels and gears can look as if they turn backwards. Check them with `noStrobe()` from `motion.ts`.
+
+## Vehicles and machines
+
+Start from `examples/ScooterRide.tsx`, `CarDrive.tsx`, `CvtDrive.tsx` or `EngineCycle.tsx`. Light and canvas come from
+`Evening` (street) and `Studio` (parts) in `examples/closeupWorld.tsx`. These use `BloomPost`, not `DaylightPost`.
+
+- **Scooter, Car**: get position, wheel angles, steering and lean from one `ride(t, speed, steer, wheelbase, start)` call.
+  Never animate a wheel separately. Vehicles face negative x, their left side is positive z, a positive steer angle is left.
+- Pass the current speed to `<Car v={...}>`, it decides when the spokes turn into a blur.
+- **Engine**: one number, `deg`. 0 to 180 intake, 180 to 360 compression, 360 to 540 power, 540 to 720 exhaust.
+  `engineState(deg)` returns the stroke, valve lifts and spark for labels. Call `checkEngineSpeed(degPerSecond)`.
+- **Cvt**: `cvtState(t, speed, ratio, grip)`. Grip 0 = shoes turn and the bell stands still. Ratio 0 = pulling away, 1 = fast.
+- Something new that rolls or turns: `roll(distance, radius)` for wheels, `driven(angle, r1, r2)` for a belt (same
+  direction), `driven(angle, r1, r2, true)` for touching gears (opposite direction), `integrate()` for a changing speed.
+  A chain or belt runs on `beltLoop()`, and its links are placed with `onLoop()`.
+- Call `noStrobe(name, stepPerFrame, spacing)` for every repeating pattern: teeth, spokes, blades, links.
+- Bodies are curved: `loft` through cross sections, `limb` for bent tubes, `grid` for a formula. Do not build a vehicle,
+  a person or a machine from plain boxes.
+- Put one bright mark on each turning part, otherwise nobody can see that it turns.
+- The machines are simplified. Do not present sizes or timings as data of a real product.
+- After changing `cvt.tsx` or `engine.tsx` run `npm run check:machines`.
 
 ## Before/after reveal
 

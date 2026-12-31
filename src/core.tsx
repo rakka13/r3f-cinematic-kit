@@ -148,3 +148,18 @@ export const Inst: React.FC<{ items: It[]; max: number; children: React.ReactNod
     </instancedMesh>
   );
 };
+
+/** round bar from a to b; put the material inside */
+export const Rod: React.FC<{ a: V3; b: V3; r: number; children: React.ReactNode }> = ({ a, b, r, children }) => {
+  const A = new THREE.Vector3(...a),
+    B = new THREE.Vector3(...b),
+    d = B.clone().sub(A),
+    L = d.length();
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+  return (
+    <mesh position={A.add(B).multiplyScalar(0.5)} quaternion={q} castShadow>
+      <capsuleGeometry args={[r, L, 8, 20]} />
+      {children}
+    </mesh>
+  );
+};

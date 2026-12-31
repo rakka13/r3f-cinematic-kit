@@ -19,7 +19,7 @@ const query = `[out:json][timeout:50];(way["building"](${box});way["highway"~"^(
 
 const response = await fetch("https://overpass-api.de/api/interpreter", {
   method: "POST",
-  headers: { "User-Agent": "r3f-drone-kit/0.1" },
+  headers: { "User-Agent": "r3f-cinematic-kit/0.2" },
   body: new URLSearchParams({ data: query }),
 });
 if (!response.ok) throw new Error(`Overpass answered ${response.status}, try again in a minute`);

@@ -1,7 +1,11 @@
-# r3f-drone-kit
+# r3f-cinematic-kit
 
-Cinematic daylight drone shots in **React Three Fiber**: water with real reflections, cities from map data with
-believable facades, streets with moving traffic, sun shafts and a filmic colour grade.
+Cinematic 3D shots in **React Three Fiber**, in two parts:
+
+- **Drone shots**: water with real reflections, cities from map data with believable facades, traffic, sun shafts and a
+  filmic colour grade.
+- **Vehicles and machines**: a scooter with a rider, a family car, a belt drive (CVT) and a four-stroke engine cut open,
+  with wheels, belts and gears that turn the right way.
 
 No textures, no 3D models to download: everything is code and shaders. Every animation is a pure function of
 time, so it renders frame by frame in [Remotion](https://www.remotion.dev/) without flicker.
@@ -13,6 +17,14 @@ time, so it renders frame by frame in [Remotion](https://www.remotion.dev/) with
 | ![Boats and towers reflected in a bay](docs/reflection.gif) | ![A plain window grid changes into detailed facades](docs/facades.gif) |
 
 ![Low flight over a boulevard with traffic](docs/streets.gif)
+
+| Four-stroke engine, cut open                                                  | CVT: the pulleys change size, the belt does not            |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| ![Cams, valves, piston and spark working in the right order](docs/engine.gif) | ![Clutch closes, then the belt changes gear](docs/cvt.gif) |
+
+| Scooter: steering, lean, rolling wheels         | Car: curved body, spokes blur at speed     |
+| ----------------------------------------------- | ------------------------------------------ |
+| ![A scooter rides an S curve](docs/scooter.gif) | ![A car turns and speeds up](docs/car.gif) |
 
 ## Made with it
 
@@ -33,7 +45,14 @@ the map city approach of this kit, with an earlier look. The daylight look in th
 | `facade.ts`      | One material for a whole city: 5 facade styles, tilted panes, blinds, lit rooms, no moire      |
 | `city.tsx`       | `DayCity`: buildings with roofs from OpenStreetMap outlines                                    |
 | `streets.tsx`    | `Streets`, `CityGround`: lane lines, zebra crossings, trees, cars, buses, motorbikes           |
-| `geometry.ts`    | Curved shapes without modelling: `loft`, `limb`, `grid`                                        |
+| `scooter.tsx`    | `Scooter`: generic automatic scooter, steers and leans, with or without `Rider`                |
+| `car.tsx`        | `Car`: generic family car, petrol or electric front, steering wheels, spokes that blur         |
+| `cvt.tsx`        | `Cvt`: variable pulleys, belt of constant length, centrifugal clutch                           |
+| `engine.tsx`     | `Engine`: piston, cams, valves, chain, spark and gas from one number, the crank angle          |
+| `roadside.tsx`   | `Roadside`: close-up street, dry or after rain, with a brick wall and leafy trees              |
+| `closeup.tsx`    | Warm street light, studio light, a sun that follows, `BloomPost`                               |
+| `surfaces.ts`    | Procedural asphalt, brick, tyre tread, paint and plastic                                       |
+| `geometry.ts`    | Curved shapes without modelling: `loft`, `limb`, `grid`, and `beltLoop` for belts and chains   |
 | `motion.ts`      | Wheels and gears that never seem to turn backwards on video                                    |
 
 ## Try the examples
@@ -41,15 +60,16 @@ the map city approach of this kit, with an earlier look. The daylight look in th
 You need Node 20 or newer.
 
 ```bash
-git clone https://github.com/rakka13/r3f-drone-kit.git
-cd r3f-drone-kit
+git clone https://github.com/rakka13/r3f-cinematic-kit.git
+cd r3f-cinematic-kit
 npm install
 npm run studio
 ```
 
 Render one: `npm run render -- Reflection out/reflection.mp4`
 
-The examples are `Layers`, `Reflection`, `Facades` and `StreetFlight`, 8 seconds each.
+The examples are `Layers`, `Reflection`, `Facades`, `StreetFlight`, `ScooterRide`, `CarDrive`, `CvtDrive` and
+`EngineCycle`, 8 seconds each.
 
 ## Use it in your own scene
 
@@ -69,7 +89,7 @@ import {
   SkyEnvironment,
   createMirror,
   track,
-} from "./drone-kit";
+} from "./cinematic-kit";
 
 // time, camera position x y z, look-at point x y z, field of view
 const path = track([
@@ -103,6 +123,33 @@ Good to know:
 - The sun direction is fixed in `SUN`. Sky, sea and reflections all follow it.
 - Traffic drives on the left. Use `<Streets leftHand={false} />` for the right.
 
+## Vehicles and machines
+
+All of them are driven by distance or angle, never by separate guesses, so parts cannot slip against each other.
+
+```tsx
+// a vehicle: speed and steering in, position, wheel angles and lean out
+const s = ride(
+  t,
+  () => 1.7,
+  (x) => 0.3 * Math.sin(x),
+  SCOOTER_WHEELBASE,
+);
+<Scooter s={s} t={t} color="#d01522" />;
+
+// an engine: 720 degrees are one full cycle (intake, compression, power, exhaust)
+<Engine deg={t * 180} />;
+
+// a CVT: engine speed, gear ratio 0..1 and clutch grip 0..1 over time
+<Cvt s={cvtState(t, cvtPullAway.speed, cvtPullAway.ratio, cvtPullAway.grip)} />;
+```
+
+- Everything is in real metres. Small parts are easier to film inside `<group scale={10}>`.
+- A pattern that moves more than about a third of its spacing per frame looks reversed on video. `noStrobe`, `cvtState`
+  and `checkEngineSpeed` stop with an error before that happens.
+- `npm run check:machines` checks the numbers: belt length, gear ratio, valve timing, distance between valve and piston.
+- The models are generic and simplified for explaining. They copy no real product and are not engineering data.
+
 ## Your own city
 
 ```bash
@@ -117,11 +164,12 @@ Credit **© OpenStreetMap contributors** in everything you publish with it.
 The repository has a skill that teaches an AI agent how to build shots with this kit: the order of work, a template, and
 the mistakes to avoid.
 
-- **Claude Code**: open this folder, the skill in `.claude/skills/r3f-drone-kit` is found automatically. To use it in your
+- **Claude Code**: open this folder, the skill in `.claude/skills/r3f-cinematic-kit` is found automatically. To use it in your
   other projects, copy that folder to `~/.claude/skills/`.
 - **Codex and other agents**: they start from [AGENTS.md](AGENTS.md).
 
-Then ask for something like: _"Make a 6 second drone shot that rises from the bay to the towers."_
+Then ask for something like: _"Make a 6 second drone shot that rises from the bay to the towers."_ or _"Show in slow
+motion why a scooter clutch slips when it is wet."_
 
 ## Check a shot before the long render
 
@@ -134,7 +182,7 @@ The first finds jumps and turns that are too fast, without rendering. The second
 
 ## Speed
 
-Each 8 second example (240 frames, 1280 x 720) renders in about 30 to 45 seconds on a laptop with integrated AMD Radeon
+Each 8 second example (240 frames, 1280 x 720) renders in about 15 to 45 seconds on a laptop with integrated AMD Radeon
 graphics, four frames at a time.
 
 It is made for rendering video. It has not been tuned for real time use in a browser.
