@@ -1,6 +1,7 @@
 // Checks a camera path without rendering anything.
 //   node scripts/check-camera.mjs examples/Layers.tsx ...
-// The scene file must export `motion = () => Cam[]` (30 fps).
+// The scene file must export `motion = () => Cam[]` (30 fps). With hard cuts it also exports `cuts = () => number[]`,
+// the first frame of every new shot; a jump is only allowed there.
 // NaN = broken number, HOP = jump in one frame, WHIP = turn faster than 60 degrees per second.
 import fs from "node:fs";
 import os from "node:os";
@@ -12,13 +13,18 @@ const sub = (a, b) => a.map((x, i) => x - b[i]);
 const len = (a) => Math.hypot(...a);
 const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
 
-const check = (frames) => {
+const check = (frames, cuts) => {
   const turn = [0];
   const push = [0];
   const faults = [];
   frames.forEach((q, i) => {
     if (![...q.p, ...q.l, q.fov].every(Number.isFinite)) faults.push(`NaN  ${(i / 30).toFixed(2)} s`);
     if (!i) return;
+    if (cuts.has(i)) {
+      turn.push(0);
+      push.push(0);
+      return;
+    }
     const before = frames[i - 1];
     const a = sub(before.l, before.p);
     const b = sub(q.l, q.p);
@@ -53,8 +59,10 @@ for (const file of process.argv.slice(2)) {
   });
   // Remotion complains when two copies are loaded, which is harmless here
   Object.defineProperty(globalThis, "remotion_imported", { get: () => undefined, set() {}, configurable: true });
-  const frames = (await import(pathToFileURL(outfile).href)).motion();
-  const { faults, turn } = frames.length ? check(frames) : { faults: ["motion() returned no frames"], turn: 0 };
+  const scene = await import(pathToFileURL(outfile).href);
+  const frames = scene.motion();
+  const cuts = new Set(scene.cuts?.() ?? []);
+  const { faults, turn } = frames.length ? check(frames, cuts) : { faults: ["motion() returned no frames"], turn: 0 };
   faults.forEach((f) => console.log(`  ${f}`));
   console.log(
     `${faults.length ? "FAIL" : "PASS"}  ${file}: ${frames.length} frames, fastest turn ${turn.toFixed(1)} deg/s`,

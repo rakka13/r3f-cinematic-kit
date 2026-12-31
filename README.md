@@ -1,11 +1,12 @@
 # r3f-cinematic-kit
 
-Cinematic 3D shots in **React Three Fiber**, in two parts:
+Cinematic 3D shots in **React Three Fiber**, in three parts:
 
 - **Drone shots**: water with real reflections, cities from map data with believable facades, traffic, sun shafts and a
   filmic colour grade.
 - **Vehicles and machines**: a scooter with a rider, a family car, a belt drive (CVT) and a four-stroke engine cut open,
   with wheels, belts and gears that turn the right way.
+- **People**: a cartoon person who runs, walks, holds a phone, shows feelings and talks along with a real voice.
 
 No textures, no 3D models to download: everything is code and shaders. Every animation is a pure function of
 time, so it renders frame by frame in [Remotion](https://www.remotion.dev/) without flicker.
@@ -25,6 +26,12 @@ time, so it renders frame by frame in [Remotion](https://www.remotion.dev/) with
 | Scooter: steering, lean, rolling wheels         | Car: curved body, spokes blur at speed     |
 | ----------------------------------------------- | ------------------------------------------ |
 | ![A scooter rides an S curve](docs/scooter.gif) | ![A car turns and speeds up](docs/car.gif) |
+
+| Running: the foot never slides                               | Talking: the mouth follows the voice                              |
+| ------------------------------------------------------------ | ----------------------------------------------------------------- |
+| ![A runner lifts a phone to read the time](docs/running.gif) | ![A person is surprised, then happy, and talks](docs/talking.gif) |
+
+![Eight expressions and eight mouth shapes](docs/faces.jpg)
 
 ## Made with it
 
@@ -49,6 +56,10 @@ the map city approach of this kit, with an earlier look. The daylight look in th
 | `car.tsx`        | `Car`: generic family car, petrol or electric front, steering wheels, spokes that blur         |
 | `cvt.tsx`        | `Cvt`: variable pulleys, belt of constant length, centrifugal clutch                           |
 | `engine.tsx`     | `Engine`: piston, cams, valves, chain, spark and gas from one number, the crank angle          |
+| `person.tsx`     | `Person` with jointed fingers, eyelids and a phone; `Head` alone for close-ups                 |
+| `speech.ts`      | `talk`: words + loudness to mouth shapes. `emotions`: eight expressions, `makeFace` joins both |
+| `gait.ts`        | `RUN` and `WALK`: steps that stay on the ground, `twoBone` for elbows and knees                |
+| `sdf.ts`         | Organic shapes: volumes that melt together, wrapped in one closed `skin`                       |
 | `roadside.tsx`   | `Roadside`: close-up street, dry or after rain, with a brick wall and leafy trees              |
 | `closeup.tsx`    | Warm street light, studio light, a sun that follows, `BloomPost`                               |
 | `surfaces.ts`    | Procedural asphalt, brick, tyre tread, paint and plastic                                       |
@@ -68,8 +79,8 @@ npm run studio
 
 Render one: `npm run render -- Reflection out/reflection.mp4`
 
-The examples are `Layers`, `Reflection`, `Facades`, `StreetFlight`, `ScooterRide`, `CarDrive`, `CvtDrive` and
-`EngineCycle`, 8 seconds each.
+The examples are `Layers`, `Reflection`, `Facades`, `StreetFlight`, `ScooterRide`, `CarDrive`, `CvtDrive`,
+`EngineCycle`, `PersonRun` and `PersonTalk`, 8 seconds each, and the still picture `FaceSheet`.
 
 ## Use it in your own scene
 
@@ -150,6 +161,36 @@ const s = ride(
 - `npm run check:machines` checks the numbers: belt length, gear ratio, valve timing, distance between valve and piston.
 - The models are generic and simplified for explaining. They copy no real product and are not engineering data.
 
+## People
+
+```tsx
+// runs forward by itself; look 0..1 lifts the phone in front of the eyes
+<Person t={t} gait="run" look={look} />;
+
+// talks: one entry per recording, start = when it begins in the film
+const voice = talk([{ ...clip, start: 0.5 }]);
+const mood = emotions([
+  [0, "surprised"],
+  [2, "happy", 0.35], // time, name, seconds to get there
+]);
+const face = makeFace(mood(t), voice.mouth(t), voice.loudness(t), blinkAt(t, [1.4, 3.9]));
+<Person t={t} gait="stand" face={face} headTurn={[0.2, 0, 0.05]} />;
+```
+
+Make `clip` from a recording and its word times (from any speech recogniser). This needs ffmpeg:
+
+```bash
+npm run voice -- voice.mp3 words.json clip.json
+```
+
+- The mouth reads the letters of each word. That fits languages written the way they sound; it was made and tested with
+  Indonesian. For English and others, pass your own function as `talk(clips, spell)`.
+- Write numbers as words, digits are skipped.
+- Gaits are `run`, `walk` and `stand`. The person has no other poses yet, such as sitting.
+- Skins are built again for every pose, on the CPU. This is for rendering video, not for games.
+- The character is our own cartoon design and copies no real person.
+- `npm run check:people` checks that feet do not slide and that the mouth opens and closes at the right sounds.
+
 ## Your own city
 
 ```bash
@@ -178,12 +219,13 @@ npm run check:camera -- examples/Reflection.tsx
 npm run storyboard -- Reflection out/sheet.png 0,2,4,6 2 0.5
 ```
 
-The first finds jumps and turns that are too fast, without rendering. The second puts still pictures on one sheet.
+The first finds jumps and turns that are too fast, without rendering. A shot with hard cuts exports them as `cuts`. The second puts still pictures on one sheet.
 
 ## Speed
 
 Each 8 second example (240 frames, 1280 x 720) renders in about 15 to 45 seconds on a laptop with integrated AMD Radeon
-graphics, four frames at a time.
+graphics, four frames at a time. The two person
+examples take longer, up to about a minute and a half, because the skins are built again for every frame.
 
 It is made for rendering video. It has not been tuned for real time use in a browser.
 

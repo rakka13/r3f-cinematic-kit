@@ -17,6 +17,13 @@ The small hash functions built on the constants `0.1031` and `33.33` follow
 ["Hash without Sine"](https://www.shadertoy.com/view/4djSRW),
 Copyright (c) 2014 David Hoskins, MIT License.
 
+## Shapes that melt together
+
+The distance functions in `src/sdf.ts` (rounded bars, eggs, smooth minimum) are based on the formulas published by
+[Inigo Quilez](https://iquilezles.org/articles/distfunctions/). The skin uses the published "surface nets" idea.
+The workflow for characters (measured widths, one skin, sharp markings projected on it) was inspired by a video of
+TikTok creator @thetruevibecoder; no code was taken from it.
+
 ## Camera check
 
 The idea of checking a camera path for hops and whips before rendering comes from

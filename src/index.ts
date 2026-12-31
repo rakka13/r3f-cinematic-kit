@@ -16,3 +16,7 @@ export * from "./scooter";
 export * from "./car";
 export * from "./cvt";
 export * from "./engine";
+export * from "./sdf";
+export * from "./gait";
+export * from "./speech";
+export * from "./person";

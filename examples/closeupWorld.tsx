@@ -62,12 +62,13 @@ export const Evening: React.FC<{ cam: Cam; at: [number, number]; label: string; 
   </AbsoluteFill>
 );
 
-/** machine on a plain backdrop. Use about 1 unit = 10 cm for small parts */
-export const Studio: React.FC<{ cam: Cam; label: React.ReactNode; children: React.ReactNode }> = ({
-  cam,
-  label,
-  children,
-}) => (
+/** machine on a plain backdrop (backdrop={false} = no wall behind it, so no shadows on it). Use about 1 unit = 10 cm for small parts */
+export const Studio: React.FC<{
+  cam: Cam;
+  label: React.ReactNode;
+  backdrop?: boolean;
+  children: React.ReactNode;
+}> = ({ cam, label, backdrop = true, children }) => (
   <AbsoluteFill style={{ background: "#5d6874" }}>
     <Canvas exposure={1}>
       <Rig cam={cam} />
@@ -87,10 +88,12 @@ export const Studio: React.FC<{ cam: Cam; label: React.ReactNode; children: Reac
         shadow-bias={-0.0005}
         shadow-normalBias={0.01}
       />
-      <mesh position={[0, 0, -2.2]} receiveShadow>
-        <planeGeometry args={[60, 60]} />
-        <meshStandardMaterial color="#74808c" roughness={0.9} />
-      </mesh>
+      {backdrop && (
+        <mesh position={[0, 0, -2.2]} receiveShadow>
+          <planeGeometry args={[60, 60]} />
+          <meshStandardMaterial color="#74808c" roughness={0.9} />
+        </mesh>
+      )}
       {children}
       <BloomPost bloom={0.25} />
     </Canvas>

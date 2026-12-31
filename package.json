@@ -1,7 +1,7 @@
 {
   "name": "r3f-cinematic-kit",
-  "version": "0.2.0",
-  "description": "Cinematic 3D shots in React Three Fiber: drone flights over water and map cities, plus vehicles and machines (scooter, car, CVT, four-stroke engine) that move the right way.",
+  "version": "0.3.0",
+  "description": "Cinematic 3D shots in React Three Fiber: drone flights over water and map cities, plus vehicles and machines (scooter, car, CVT, four-stroke engine) that move the right way, and a person who runs, walks and talks.",
   "license": "MIT",
   "type": "module",
   "private": true,
@@ -14,6 +14,8 @@
     "storyboard": "node scripts/storyboard.mjs",
     "check:camera": "node scripts/check-camera.mjs",
     "check:machines": "node scripts/check-machines.mjs",
+    "check:people": "node scripts/check-people.mjs",
+    "voice": "node scripts/voice-curve.mjs",
     "fetch:osm": "node scripts/fetch-osm.mjs",
     "format": "prettier --write src examples scripts"
   },

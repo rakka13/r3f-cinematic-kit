@@ -1,6 +1,6 @@
 ---
 name: r3f-cinematic-kit
-description: Build cinematic 3D shots in React Three Fiber and Remotion with r3f-cinematic-kit - drone shots over sea and OpenStreetMap cities with real reflections, facades, traffic and sun shafts, and close-ups of vehicles and machines (scooter with rider, car, CVT belt drive, four-stroke engine cutaway) whose wheels, belts and gears turn the right way. Use when the user asks for a drone shot, city flyover, ocean scene, before/after reveal, a riding or driving scene, or an explainer of how an engine, clutch, gearbox, belt or wheel works, and when editing scenes that import from this kit.
+description: Build cinematic 3D shots in React Three Fiber and Remotion with r3f-cinematic-kit - drone shots over sea and OpenStreetMap cities with real reflections, facades, traffic and sun shafts, and close-ups of vehicles and machines (scooter with rider, car, CVT belt drive, four-stroke engine cutaway) whose wheels, belts and gears turn the right way, and a cartoon person who runs, walks, shows expressions and talks in sync with a voice. Use when the user asks for a drone shot, city flyover, ocean scene, before/after reveal, a riding or driving scene, a running, walking or talking character, or an explainer of how an engine, clutch, gearbox, belt or wheel works, and when editing scenes that import from this kit.
 ---
 
 # r3f-cinematic-kit
@@ -25,6 +25,7 @@ npm run render -- MyShot out/my-shot.mp4
 ```
 
 The camera check reports NaN, HOP (a jump in one frame) and WHIP (a turn faster than 60 degrees per second).
+In a scene with hard cuts, also export `cuts = () => number[]` (first frame of every new shot, whole frames).
 Run only one full render at a time.
 
 ## Template
@@ -124,6 +125,21 @@ Start from `examples/ScooterRide.tsx`, `CarDrive.tsx`, `CvtDrive.tsx` or `Engine
 - Put one bright mark on each turning part, otherwise nobody can see that it turns.
 - The machines are simplified. Do not present sizes or timings as data of a real product.
 - After changing `cvt.tsx` or `engine.tsx` run `npm run check:machines`.
+
+## People
+
+Start from `examples/PersonRun.tsx` or `PersonTalk.tsx`. `FaceSheet` shows every expression and mouth shape.
+
+- `Person` faces negative x, the left side is positive z, about 1.75 m tall. With `gait="run"` or `"walk"` it moves
+  forward by itself: x = `-RUN.v * t` or `-WALK.v * t`. Move the camera and `FollowSun` along with it.
+- Voice first: `npm run voice -- voice.mp3 words.json clip.json`, then `talk([{ ...clip, start }])`. Take the words from
+  the script, only the times from the speech recogniser, because it often hears words wrong. Write numbers as words.
+- One `emotions()` row at the word that causes the feeling, not later. Eyes move first, the head follows 0.1 to 0.3 s later.
+- Never leave the head still: add small turns and nods with `headTurn`, and blinks with `blinkAt`.
+- To show the phone screen, cut to the person's own view: camera at the eyes and `ownEyes`.
+- A mouth that moves costs about half a second per frame. Leave `face` out for people who are far away.
+- Do not model or imitate a real person.
+- After changing `gait.ts`, `speech.ts` or `person.tsx` run `npm run check:people`.
 
 ## Before/after reveal
 
