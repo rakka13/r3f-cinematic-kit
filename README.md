@@ -112,6 +112,17 @@ npm run fetch:osm -- 48.8584 2.2945 800 examples/public/city.json
 This downloads buildings and streets around a point (latitude, longitude, radius in metres) from OpenStreetMap.
 Credit **© OpenStreetMap contributors** in everything you publish with it.
 
+## Use it with an AI agent
+
+The repository has a skill that teaches an AI agent how to build shots with this kit: the order of work, a template, and
+the mistakes to avoid.
+
+- **Claude Code**: open this folder, the skill in `.claude/skills/r3f-drone-kit` is found automatically. To use it in your
+  other projects, copy that folder to `~/.claude/skills/`.
+- **Codex and other agents**: they start from [AGENTS.md](AGENTS.md).
+
+Then ask for something like: _"Make a 6 second drone shot that rises from the bay to the towers."_
+
 ## Check a shot before the long render
 
 ```bash
